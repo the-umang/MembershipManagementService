@@ -1,216 +1,142 @@
-# FirstClub Membership Management System
+# Membership Management System
 
-A production-ready membership management system built in Plain Java demonstrating enterprise-grade design patterns, SOLID principles, and thread-safety mechanisms.
+A tiered membership management system for FirstClub with subscription plans, automatic upgrades, and configurable benefits.
 
-## 🚀 Quick Start
+## Getting Started
 
 ```bash
-# Compile the project
 ./compile.sh
-
-# Run the application
 ./run.sh
 ```
 
-## 📋 System Overview
+## Features
 
-This system manages a tiered membership program with subscription plans, automatic tier upgrades, configurable benefits, and real-time notifications.
+- Multiple subscription plans (Monthly, Quarterly, Yearly)
+- Three membership tiers: Silver, Gold, Platinum
+- Automatic tier upgrades based on user activity
+- Configurable benefits per tier
+- Thread-safe for concurrent operations
 
-### Core Features
-- **Multiple Subscription Plans**: Monthly, Quarterly, Yearly
-- **Tiered Benefits**: Silver, Gold, Platinum with progressive perks
-- **Auto Tier Upgrades**: Based on order count, monthly spend, or user cohort
-- **Real-time Notifications**: Observer-based event system
-- **Thread-Safe Operations**: Concurrent order processing
-- **Extensible Architecture**: Easy to add new strategies and benefits
+## Architecture
 
-## 🏗️ Architecture
+The system follows a layered architecture:
 
 ```
-Driver.java (Hardcoded test data)
-    ↓
-MembershipController (API Layer)
-    ↓
-Services (Business Logic)
-    ├── MembershipService
-    ├── UserService
-    └── BenefitService
-    ↓
-Models (Domain Objects)
+Driver → Controller → Service → Model
 ```
 
-**Flow**: Driver → Controller → Service → Model
+### Main Components
 
-## 🎨 Design Patterns Implemented
+**Services**
+- `MembershipService` - Handles subscriptions, upgrades, and cancellations
+- `UserService` - Manages user data and order tracking
+- `BenefitService` - Configures and retrieves membership benefits
 
-### 1. **Factory Pattern** (`MembershipFactory`)
-- Creates membership instances with proper initialization
-- Encapsulates object creation logic
-- Provides factory methods for different membership types
+**Models**
+- `User` - User information with order metrics
+- `Membership` - Subscription details and status
+- `Benefit` - Membership perks configuration
 
-### 2. **Strategy Pattern** (`TierUpgradeStrategy`)
-- Pluggable tier calculation algorithms
-- `OrderBasedTierStrategy`: Upgrades based on order metrics
-- `CohortBasedTierStrategy`: Upgrades based on user cohort
-- Runtime strategy switching via `setTierStrategy()`
+## How It Works
 
-### 3. **Observer Pattern** (`MembershipObserver`)
-- Event-driven notifications for membership changes
-- `NotificationObserver`: User-facing notifications
-- `AnalyticsObserver`: Analytics tracking
-- Decoupled event handling
+### Subscription Plans
 
-### 4. **Builder Pattern** (`BenefitBuilder`)
-- Fluent API for creating complex Benefit objects
-- Validates required fields before construction
-- Improves readability for object creation
+| Plan | Price | Duration |
+|------|-------|----------|
+| Monthly | $99 | 30 days |
+| Quarterly | $249 | 90 days |
+| Yearly | $899 | 365 days |
 
-## ✅ SOLID Principles
+### Membership Tiers
 
-### Single Responsibility Principle (SRP)
-- `UserService`: Only manages user operations
-- `MembershipService`: Only handles membership logic
-- `BenefitService`: Only manages benefits
-- Each class has one reason to change
+**Silver** (Default)
+- 5% discount
+- Free delivery
+- Basic benefits
 
-### Open/Closed Principle (OCP)
-- `TierUpgradeStrategy` interface allows new strategies without modifying existing code
-- `MembershipObserver` interface enables new observers without changing service
-- System is open for extension, closed for modification
+**Gold** (10+ orders OR $5000+ monthly spend)
+- 10% discount
+- Exclusive deals
+- Priority support
 
-### Liskov Substitution Principle (LSP)
-- All `TierUpgradeStrategy` implementations are interchangeable
-- All `MembershipObserver` implementations can substitute each other
-- Subtypes maintain behavioral contracts
+**Platinum** (25+ orders OR $15000+ monthly spend)
+- 15% discount
+- VIP access
+- Premium benefits
 
-### Interface Segregation Principle (ISP)
-- `MembershipController` exposes only necessary API methods
-- Observers implement only relevant event handlers
-- No client forced to depend on unused methods
+### Tier Upgrades
 
-### Dependency Inversion Principle (DIP)
-- `MembershipService` depends on `TierUpgradeStrategy` abstraction, not concrete implementations
-- Controller depends on service interfaces, not implementations
-- High-level modules don't depend on low-level modules
+Users are automatically upgraded based on:
+- Total number of orders
+- Monthly order value
+- User cohort (VIP, Premium, etc.)
 
-## 🔒 Concurrency Mechanisms
+## API Usage
 
-### 1. **ConcurrentHashMap**
-- Used in `MembershipService` and `UserService` for thread-safe storage
-- Allows concurrent reads and writes without external synchronization
-- Prevents race conditions in multi-threaded scenarios
+```java
+// Subscribe a user
+controller.subscribe(userId, MembershipPlan.MONTHLY, MembershipTier.SILVER);
 
-### 2. **AtomicInteger**
-- Used in `User` model for `totalOrders` and `monthlyOrderValue`
-- Provides lock-free thread-safe increment operations
-- Ensures accurate counting under concurrent order processing
+// Record an order (triggers auto-upgrade check)
+controller.recordOrder(userId, orderValue);
 
-### 3. **CopyOnWriteArrayList**
-- Used for observer lists and benefit storage
-- Optimized for read-heavy workloads (observers rarely change)
-- Thread-safe iteration without ConcurrentModificationException
+// Upgrade plan
+controller.upgradePlan(userId, MembershipPlan.YEARLY);
 
-### 4. **ExecutorService** (Demonstrated in Driver)
-- Thread pool for concurrent order processing
-- Demonstrates real-world concurrent usage
-- Proper shutdown and termination handling
+// Get user benefits
+List<Benefit> benefits = controller.getUserBenefits(userId);
 
-## 📊 Key Components
+// Cancel membership
+controller.cancelMembership(userId);
+```
 
-### Models
-- `User`: User entity with atomic counters
-- `Membership`: Subscription details with status tracking
-- `Benefit`: Configurable membership perks
-- `MembershipPlan`: Enum for subscription plans
-- `MembershipTier`: Enum for membership tiers
+## Project Structure
 
-### Services
-- `MembershipService`: Core membership operations
-- `UserService`: User management and order tracking
-- `BenefitService`: Benefit configuration and retrieval
+```
+src/com/firstclub/
+├── Driver.java              # Main entry point
+├── controller/              # API layer
+├── service/                 # Business logic
+├── model/                   # Domain objects
+├── factory/                 # Object creation
+├── builder/                 # Benefit builder
+├── strategy/                # Tier calculation strategies
+└── observer/                # Event notifications
+```
 
-### Strategies
-- `OrderBasedTierStrategy`: Tier based on orders/spend
-- `CohortBasedTierStrategy`: Tier based on user cohort
+## Concurrency
 
-### Observers
-- `NotificationObserver`: User notifications
-- `AnalyticsObserver`: Analytics events
+The system handles concurrent operations using:
+- `ConcurrentHashMap` for thread-safe storage
+- `AtomicInteger` for order counters
+- `CopyOnWriteArrayList` for observer lists
 
-## 🎯 Interview Talking Points
+## Extensibility
 
-### Technical Depth
-1. **Why ConcurrentHashMap over synchronized HashMap?**
-   - Better performance with lock striping
-   - Allows concurrent reads without blocking
-   - No need for external synchronization
+**Adding a new tier strategy:**
+```java
+public class CustomStrategy implements TierUpgradeStrategy {
+    public MembershipTier calculateTier(User user) {
+        // Your logic here
+    }
+}
+```
 
-2. **Why AtomicInteger for counters?**
-   - Lock-free atomic operations
-   - Better performance than synchronized blocks
-   - Prevents lost updates in concurrent scenarios
+**Adding a new observer:**
+```java
+public class EmailObserver implements MembershipObserver {
+    public void onMembershipCreated(User user, Membership membership) {
+        // Send email
+    }
+    // ... other methods
+}
+```
 
-3. **Strategy Pattern Benefits**
-   - Runtime algorithm switching
-   - Easy to add new tier calculation logic
-   - Testable in isolation
+## Requirements
 
-4. **Observer Pattern for Events**
-   - Decouples event producers from consumers
-   - Easy to add new event handlers
-   - Follows Open/Closed Principle
+- Java 11 or higher
+- No external dependencies
 
-### Design Decisions
-1. **No Maven/Gradle**: Plain Java for interview simplicity
-2. **Hardcoded Data**: Realistic for 3-hour time constraint
-3. **Enum for Plans/Tiers**: Type-safe, immutable configuration
-4. **UUID for IDs**: Production-ready unique identifiers
+## Notes
 
-### Extensibility
-1. Add new tier strategies by implementing `TierUpgradeStrategy`
-2. Add new observers by implementing `MembershipObserver`
-3. Add new benefits via `BenefitBuilder`
-4. Add new plans/tiers by extending enums
-
-### Production Considerations
-- Thread-safe for concurrent users
-- Immutable enums prevent configuration tampering
-- Observer pattern enables audit logging
-- Strategy pattern allows A/B testing different tier algorithms
-
-## 🧪 Demo Scenarios
-
-The Driver demonstrates:
-1. Viewing available plans and tiers
-2. User registration and subscription
-3. Benefit display per tier
-4. Auto tier upgrade based on orders
-5. Cohort-based tier assignment
-6. Plan upgrades
-7. Manual tier changes
-8. Concurrent order processing
-9. Membership cancellation
-
-## 📝 Requirements Coverage
-
-✅ Multiple membership plans (Monthly, Quarterly, Yearly)  
-✅ Tiered benefits (Silver, Gold, Platinum)  
-✅ Configurable benefits via BenefitService  
-✅ Subscribe, upgrade, downgrade, cancel operations  
-✅ Track membership and expiry  
-✅ Auto tier upgrades based on orders, spend, cohort  
-✅ Thread-safe concurrent operations  
-✅ Extensible and modular design  
-
-## 🏆 Code Quality
-
-- **No config files**: All configuration in code
-- **Human-written style**: Realistic variable names and structure
-- **Production patterns**: Factory, Strategy, Observer, Builder
-- **Thread-safety**: 3 concurrency mechanisms
-- **SOLID compliance**: All 5 principles demonstrated
-- **Fully functional**: Compiles and runs with demo data
-
----
-
-**Built for Machine Coding Interviews** | Plain Java | No External Dependencies
+This is a plain Java implementation without Maven/Gradle. All test data is hardcoded in `Driver.java` for simplicity.
