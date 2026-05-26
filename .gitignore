@@ -1,0 +1,18 @@
+# Compiled files
+bin/
+*.class
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Reference documentation (not needed in repo)
+CODE_REVIEW_FINDINGS.md
+REFACTORING_SUMMARY.md
+PROJECT_SUMMARY.txt
+INTERVIEW_GUIDE.md
+
+# OS files
+.DS_Store
+Thumbs.db
